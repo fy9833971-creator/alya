@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Semangat Shift 2, Alya</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 380px;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid #334155;
+      border-radius: 20px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(8px);
+    }
+
+    .label {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      letter-spacing: 0.4px;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #f8fafc;
+    }
+
+    .desc {
+      font-size: 14.5px;
+      color: #cbd5e1;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .clock {
+      font-size: 28px;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: 1px;
+      margin-bottom: 20px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 12px;
+      background: #38bdf8;
+      color: #0f172a;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+      background: #0ea5e9;
+    }
+
+    .btn-outline {
+      margin-top: 10px;
+      background: transparent;
+      color: #cbd5e1;
+      border: 1px solid #475569;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .msg-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 18px 16px;
+      margin-bottom: 20px;
+      font-size: 15px;
+      line-height: 1.6;
+      color: #e2e8f0;
+      min-height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .note {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 18px;
+    }
+
+    /* Efek Bunga & Love */
+    .floating-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .float-item {
+      position: absolute;
+      bottom: -30px;
+      opacity: 0.7;
+      animation: naik linear forwards;
+      user-select: none;
+    }
+
+    @keyframes naik {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.85;
+      }
+      100% {
+        transform: translateY(-110vh) translateX(24px) rotate(180deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="floating-container" id="fxContainer"></div>
+
+  <!-- Tampilan Awal -->
+  <div class="card" id="startScreen">
+    <div class="label">SHIFT 2 • ALYA</div>
+    <h1>Halo, Alya</h1>
+    <p class="desc">
+      Sebelum mulai kerja shift 2 hari ini, tekan tombol di bawah ya.
+    </p>
+    <div class="clock" id="clockStart">00:00:00</div>
+    <button class="btn" onclick="mulai()">Semangat Kerja</button>
+    <div class="note">Dari Ferdi</div>
+  </div>
+
+  <!-- Tampilan Setelah Tombol Ditekan -->
+  <div class="card hidden" id="mainScreen">
+    <div class="label">SEMANGAT SHIFT 2</div>
+    <div class="clock" id="clockMain">00:00:00</div>
+    <div class="msg-box" id="pesanText"></div>
+    <button class="btn" onclick="gantiPesan()">Pesan Berikutnya</button>
+    <button class="btn btn-outline" onclick="kembali()">Kembali</button>
+    <div class="note">Hati-hati pas pulang nanti ya.</div>
+  </div>
+
+  <script>
+    const daftarPesan = [
+      "Semangat kerja shift 2 hari ini, Alya. Kerjain pelan-pelan aja, yang penting lancar.",
+      "Jangan lupa makan dan minum air putih biar tetap kuat sampai jam pulang nanti.",
+      "Kalau kerjaan lagi ramai, tarik napas sebentar. Kamu pasti bisa lewatin shift ini dengan baik.",
+      "Tetap fokus, jangan terlalu maksain diri kalau capek. Pulang nanti langsung istirahat.",
+      "Kerja yang rapi dan tenang aja ya, Alya. Semoga shift 2 hari ini cepat berlalu dan menyenangkan."
+    ];
+
+    const simbolFX = ["🌸", "❤️", "🌷", "💖", "🌼"];
+    const fxContainer = document.getElementById("fxContainer");
+    let index = 0;
+
+    function updateJam() {
+      const now = new Date();
+      const jam = String(now.getHours()).padStart(2, '0');
+      const mnt = String(now.getMinutes()).padStart(2, '0');
+      const dtk = String(now.getSeconds()).padStart(2, '0');
+      const teks = `${jam}:${mnt}:${dtk}`;
+      document.getElementById('clockStart').textContent = teks;
+      document.getElementById('clockMain').textContent = teks;
+    }
+
+    setInterval(updateJam, 1000);
+    updateJam();
+
+    // Munculin 1 bunga/love melayang pelan
+    function spawnFX(jumlah = 1) {
+      for (let i = 0; i < jumlah; i++) {
+        const el = document.createElement("div");
+        el.className = "float-item";
+        el.textContent = simbolFX[Math.floor(Math.random() * simbolFX.length)];
+        el.style.left = Math.random() * 94 + "vw";
+        el.style.fontSize = (16 + Math.random() * 14) + "px";
+        const durasi = 5 + Math.random() * 4;
+        el.style.animationDuration = durasi + "s";
+        fxContainer.appendChild(el);
+        setTimeout(() => el.remove(), durasi * 1000);
+      }
+    }
+
+    // Efek background lembut terus berjalan
+    setInterval(() => spawnFX(1), 900);
+
+    function mulai() {
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('mainScreen').classList.remove('hidden');
+      index = 0;
+      document.getElementById('pesanText').textContent = daftarPesan[index];
+      spawnFX(6);
+    }
+
+    function gantiPesan() {
+      index = (index + 1) % daftarPesan.length;
+      document.getElementById('pesanText').textContent = daftarPesan[index];
+      spawnFX(5);
+    }
+
+    function kembali() {
+      document.getElementById('mainScreen').classList.add('hidden');
+      document.getElementById('startScreen').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
